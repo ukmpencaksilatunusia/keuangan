@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Bendahara - Laporan Keuangan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Mengamankan padding bawah pada mobile agar konten tidak tertutup navigasi bawah */
+        @media (max-width: 767px) {
+            body { padding-bottom: 5rem; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans leading-normal tracking-normal min-h-screen flex flex-col">
+
+    <!-- HEADER ATAS (Desktop & Mobile) -->
+    <header class="w-full bg-indigo-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- Logo & Nama UKM -->
+            <div class="flex items-center gap-3">
+                <img src="logoukm.png" alt="Logo UKM" class="h-10 w-10 object-contain rounded-md bg-white p-1 onerror-fallback" onerror="this.src='https://placehold.co/40x40?text=UKM'">
+                <div>
+                    <h1 class="text-lg font-bold tracking-wide leading-tight">Panel Bendahara</h1>
+                    <p class="text-xs text-indigo-200">Sistem Laporan Keuangan</p>
+                </div>
+            </div>
+            
+            <!-- Navigasi Mode Desktop (Tersembunyi di HP) -->
+            <nav class="hidden md:flex items-center gap-2 text-sm font-medium">
+                <button onclick="switchMenu('tambah')" id="btn-tambah-desktop" class="nav-btn-desktop px-4 py-2 rounded-lg bg-indigo-800 text-white transition duration-200 flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i> Tambahkan Laporan
+                </button>
+                <button onclick="switchMenu('riwayat')" id="btn-riwayat-desktop" class="nav-btn-desktop px-4 py-2 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white transition duration-200 flex items-center gap-2">
+                    <i class="fa-solid fa-history"></i> Riwayat Transaksi
+                </button>
+                <button onclick="switchMenu('bulanan')" id="btn-bulanan-desktop" class="nav-btn-desktop px-4 py-2 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white transition duration-200 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-days"></i> Laporan Bulanan
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+        
+        <!-- NOTIFIKASI STATUS -->
+        <div id="notification" class="hidden mb-6 p-4 rounded-lg flex items-center gap-3 shadow-md animate-fade-in"></div>
+
+        <!-- ================= MENU 1: TAMBAH LAPORAN ================= -->
+        <section id="menu-tambah" class="menu-section">
+            <div class="max-w-xl mx-auto bg-white rounded-xl shadow-md border border-slate-100 overflow-hidden">
+                <div class="bg-indigo-700 p-6 text-white">
+                    <h2 class="text-xl font-bold">Input Data Transaksi</h2>
+                    <p class="text-indigo-200 text-xs mt-1">Pastikan nominal dan tipe transaksi diisi dengan benar.</p>
+                </div>
+                
+                <form id="form-laporan" class="p-6 space-y-5" onsubmit="submitForm(event)">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal</label>
+                        <input type="date" id="input-tanggal" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Aset / Kebutuhan</label>
+                        <input type="text" id="input-aset" placeholder="Contoh: Kas Organisasi, Beli Atribut, Dana Usaha" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Jenis Transaksi</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <label class="border border-slate-200 rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-300 font-medium relative" id="label-pemasukan">
+                                <input type="radio" name="jenis" value="Pemasukan" checked onclick="toggleJenis('Pemasukan')" class="accent-emerald-600">
+                                <span>Pemasukan (+)</span>
+                            </label>
+                            <label class="border border-slate-200 rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer text-slate-600 font-medium relative" id="label-pengeluaran">
+                                <input type="radio" name="jenis" value="Pengeluaran" onclick="toggleJenis('Pengeluaran')" class="accent-rose-600">
+                                <span>Pengeluaran (-)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                        <input type="number" id="input-nominal" placeholder="0" min="1" required class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                    </div>
+
+                    <button type="submit" id="btn-submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 transition duration-200 shadow-md shadow-indigo-100 flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Tambahkan Laporan
+                    </button>
+                </form>
+            </div>
+        </section>
+
+
+        <!-- ================= MENU 2: RIWAYAT ================= -->
+        <section id="menu-riwayat" class="menu-section hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Riwayat Transaksi</h2>
+                    <p class="text-sm text-slate-500">Menampilkan seluruh mutasi dana secara berkala.</p>
+                </div>
+                <button onclick="fetchData()" class="w-full md:w-auto px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition text-sm font-semibold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate"></i> Refresh Data
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-slate-600 text-sm font-semibold">
+                                <th class="p-4">Tanggal</th>
+                                <th class="p-4">Aset / Kebutuhan</th>
+                                <th class="p-4">Jenis</th>
+                                <th class="p-4 text-right">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-riwayat" class="divide-y divide-slate-100 text-sm">
+                            <tr>
+                                <td colspan="4" class="p-8 text-center text-slate-400">
+                                    <i class="fa-solid fa-spinner animate-spin text-xl mb-2 block"></i> Memuat data dari spreadsheet...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= MENU 3: LAPORAN BULANAN ================= -->
+        <section id="menu-bulanan" class="menu-section hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Rekap Laporan Bulanan</h2>
+                <p class="text-sm text-slate-500">Akumulasi total pemasukan, pengeluaran, dan saldo akhir setiap bulan.</p>
+            </div>
+
+            <!-- Ringkasan Kartu -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-5 shadow-sm">
+                    <div class="text-emerald-600 text-xs font-bold uppercase tracking-wider">Total Pemasukan</div>
+                    <div id="total-pemasukan" class="text-2xl font-black text-emerald-800 mt-2">Rp 0</div>
+                </div>
+                <div class="bg-rose-50 border border-rose-100 rounded-xl p-5 shadow-sm">
+                    <div class="text-rose-600 text-xs font-bold uppercase tracking-wider">Total Pengeluaran</div>
+                    <div id="total-pengeluaran" class="text-2xl font-black text-rose-800 mt-2">Rp 0</div>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-5 shadow-sm">
+                    <div class="text-indigo-600 text-xs font-bold uppercase tracking-wider">Saldo Kas Saat Ini</div>
+                    <div id="total-saldo" class="text-2xl font-black text-indigo-800 mt-2">Rp 0</div>
+                </div>
+            </div>
+
+            <!-- Tabel Rekap per Bulan -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-slate-600 text-sm font-semibold">
+                                <th class="p-4">Bulan / Tahun</th>
+                                <th class="p-4 text-emerald-600">Pemasukan (+)</th>
+                                <th class="p-4 text-rose-600">Pengeluaran (-)</th>
+                                <th class="p-4 text-indigo-600">Net Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-bulanan" class="divide-y divide-slate-100 text-sm">
+                            <tr>
+                                <td colspan="4" class="p-8 text-center text-slate-400">
+                                    <i class="fa-solid fa-spinner animate-spin text-xl mb-2 block"></i> Memeriksa ringkasan periodik...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER BANNER DESKTOP (Hanya muncul di Layar Lebar) -->
+    <footer class="hidden md:block w-full text-center py-4 text-xs text-slate-400 border-t border-slate-200 mt-auto bg-white">
+        Bendahara Panel &copy; 2026 • Terkoneksi dengan Google Sheets
+    </footer>
+
+    <!-- NAVIGASI TAB BAR BAWAH (Hanya muncul di HP / Mobile) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-xl flex justify-around items-center z-50">
+        <button onclick="switchMenu('tambah')" id="btn-tambah-mobile" class="nav-btn-mobile flex flex-col items-center justify-center py-2 text-indigo-600 font-bold w-full transition">
+            <i class="fa-solid fa-plus-circle text-xl mb-0.5"></i>
+            <span class="text-[10px]">Tambah</span>
+        </button>
+        <button onclick="switchMenu('riwayat')" id="btn-riwayat-mobile" class="nav-btn-mobile flex flex-col items-center justify-center py-2 text-slate-400 w-full transition">
+            <i class="fa-solid fa-history text-xl mb-0.5"></i>
+            <span class="text-[10px]">Riwayat</span>
+        </button>
+        <button onclick="switchMenu('bulanan')" id="btn-bulanan-mobile" class="nav-btn-mobile flex flex-col items-center justify-center py-2 text-slate-400 w-full transition">
+            <i class="fa-solid fa-calendar-days text-xl mb-0.5"></i>
+            <span class="text-[10px]">Bulanan</span>
+        </button>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // MASUKKAN URL GOOGLE APPS SCRIPT WEB APP ANDA DI SINI
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwHerIfnpgZ8H4z8esOXwu1HdGcOTiYz5QD8T1qCgjfZ0Ev5Ej_lZDWBsnbUey7uRs-Tg/exec"; 
+
+        let localDataCache = [];
+
+        // Set default tanggal hari ini di form input
+        document.getElementById('input-tanggal').valueToDate = new Date();
+        document.getElementById('input-tanggal').value = new Date().toISOString().substring(0, 10);
+
+        // Fungsi Ganti Menu Navigasi (Mendukung Desktop atas & Mobile bawah)
+        function switchMenu(menuName) {
+            // Sembunyikan semua section konten
+            document.querySelectorAll('.menu-section').forEach(section => section.classList.add('hidden'));
+            document.getElementById(`menu-${menuName}`).classList.remove('hidden');
+
+            // Reset Navigasi Desktop
+            document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+                btn.classList.remove('bg-indigo-800', 'text-white');
+                btn.classList.add('text-indigo-200', 'hover:bg-indigo-800', 'hover:text-white');
+            });
+            const activeBtnDesktop = document.getElementById(`btn-${menuName}-desktop`);
+            if(activeBtnDesktop) {
+                activeBtnDesktop.classList.remove('text-indigo-200', 'hover:bg-indigo-800', 'hover:text-white');
+                activeBtnDesktop.classList.add('bg-indigo-800', 'text-white');
+            }
+
+            // Reset Navigasi Mobile
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                btn.classList.remove('text-indigo-600', 'font-bold');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtnMobile = document.getElementById(`btn-${menuName}-mobile`);
+            if(activeBtnMobile) {
+                activeBtnMobile.classList.remove('text-slate-400');
+                activeBtnMobile.classList.add('text-indigo-600', 'font-bold');
+            }
+
+            // Pemicu Fetch Data Otomatis
+            if (menuName === 'riwayat' || menuName === 'bulanan') {
+                if (localDataCache.length === 0) {
+                    fetchData();
+                } else {
+                    renderTables();
+                }
+            }
+        }
+
+        // Fungsi Estetika Pilihan Input Radio
+        function toggleJenis(jenis) {
+            const labelMasuk = document.getElementById('label-pemasukan');
+            const labelKeluar = document.getElementById('label-pengeluaran');
+
+            if(jenis === 'Pemasukan') {
+                labelMasuk.className = "border rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-300 font-medium";
+                labelKeluar.className = "border border-slate-200 rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer text-slate-600 font-medium";
+            } else {
+                labelKeluar.className = "border rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer bg-rose-50 text-rose-700 border-rose-300 font-medium";
+                labelMasuk.className = "border border-slate-200 rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer text-slate-600 font-medium";
+            }
+        }
+
+        // Format Angka Rupiah
+        function formatRupiah(angka) {
+            return 'Rp ' + parseFloat(angka).toLocaleString('id-ID');
+        }
+
+        // Format Bulan Indonesia
+        function formatBulanIndo(keyBulan) {
+            const [tahun, bulan] = keyBulan.split('-');
+            const namaBulan = [
+                "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
+                "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            ];
+            return `${namaBulan[parseInt(bulan) - 1]} ${tahun}`;
+        }
+
+        // Menampilkan Notifikasi Terintegrasi
+        function showNotif(message, type = 'success') {
+            const notif = document.getElementById('notification');
+            notif.className = `mb-6 p-4 rounded-lg flex items-center gap-3 shadow-md animate-fade-in ${type === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
+            notif.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> <span>${message}</span>`;
+            notif.classList.remove('hidden');
+            setTimeout(() => notif.classList.add('hidden'), 5000);
+        }
+
+        // KIRIM DATA KE SPREADSHEET (POST)
+        function submitForm(e) {
+            e.preventDefault();
+            
+            if (WEB_APP_URL.includes("xxxxxxxxx")) {
+                showNotif("Gagal! Anda belum menyetel alamat URL Web App Google Sheets Anda.", "error");
+                return;
+            }
+
+            const btnSubmit = document.getElementById('btn-submit');
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Menyimpan...`;
+
+            const data = {
+                tanggal: document.getElementById('input-tanggal').value,
+                aset: document.getElementById('input-aset').value,
+                jenis: document.querySelector('input[name="jenis"]:checked').value,
+                nominal: document.getElementById('input-nominal').value
+            };
+
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                showNotif("Laporan keuangan berhasil dimasukkan ke Google Sheets!");
+                document.getElementById('form-laporan').reset();
+                document.getElementById('input-tanggal').value = new Date().toISOString().substring(0, 10);
+                toggleJenis('Pemasukan');
+                localDataCache = []; 
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                showNotif("Terjadi gangguan koneksi saat menyimpan data.", "error");
+            })
+            .finally(() => {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Tambahkan Laporan`;
+            });
+        }
+
+        // AMBiL DATA DARI SPREADSHEET (GET)
+        function fetchData() {
+            if (WEB_APP_URL.includes("xxxxxxxxx")) return;
+
+            document.getElementById('tabel-riwayat').innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin text-xl mb-2 block"></i> Memperbarui lembar data...</td></tr>`;
+
+            fetch(WEB_APP_URL)
+            .then(res => res.json())
+            .then(data => {
+                localDataCache = data;
+                renderTables();
+            })
+            .catch(error => {
+                console.error("Error Get:", error);
+                document.getElementById('tabel-riwayat').innerHTML = `<tr><td colspan="4" class="p-8 text-center text-rose-500 font-medium"><i class="fa-solid fa-triangle-exclamation mb-2 block"></i> Gagal memuat data dari Spreadsheet.</td></tr>`;
+            });
+        }
+
+        // OLAH DAN TAMPILKAN DATA KE TABEL-TABEL
+        function renderTables() {
+            const tbodyRiwayat = document.getElementById('tabel-riwayat');
+            const tbodyBulanan = document.getElementById('tabel-bulanan');
+            
+            if (localDataCache.length === 0) {
+                tbodyRiwayat.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400">Belum ada transaksi terekam.</td></tr>`;
+                tbodyBulanan.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-slate-400">Belum ada rekap bulanan.</td></tr>`;
+                return;
+            }
+
+            let htmlRiwayat = "";
+            let globalPemasukan = 0;
+            let globalPengeluaran = 0;
+            let rekapBulananMap = {};
+
+            const sortedData = [...localDataCache].sort((a,b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            sortedData.forEach(item => {
+                const nominalNum = parseFloat(item.nominal);
+                const isMasuk = item.jenis === "Pemasukan";
+                
+                if (isMasuk) globalPemasukan += nominalNum;
+                else globalPengeluaran += nominalNum;
+
+                const tglObj = new Date(item.tanggal);
+                const keyBulan = `${tglObj.getFullYear()}-${String(tglObj.getMonth() + 1).padStart(2, '0')}`;
+                
+                if (!rekapBulananMap[keyBulan]) {
+                    rekapBulananMap[keyBulan] = { pemasukan: 0, pengeluaran: 0 };
+                }
+                if (isMasuk) rekapBulananMap[keyBulan].pemasukan += nominalNum;
+                else rekapBulananMap[keyBulan].pengeluaran += nominalNum;
+
+                htmlRiwayat += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-4 whitespace-nowrap font-medium text-slate-600">${item.tanggal}</td>
+                        <td class="p-4 font-semibold text-slate-700">${item.aset}</td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isMasuk ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${item.jenis}
+                            </span>
+                        </td>
+                        <td class="p-4 text-right font-bold ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${isMasuk ? '+' : '-'} ${formatRupiah(nominalNum)}
+                        </td>
+                    </tr>
+                `;
+            });
+            tbodyRiwayat.innerHTML = htmlRiwayat;
+
+            document.getElementById('total-pemasukan').innerText = formatRupiah(globalPemasukan);
+            document.getElementById('total-pengeluaran').innerText = formatRupiah(globalPengeluaran);
+            document.getElementById('total-saldo').innerText = formatRupiah(globalPemasukan - globalPengeluaran);
+
+            let htmlBulanan = "";
+            const sortedMonths = Object.keys(rekapBulananMap).sort().reverse(); 
+
+            sortedMonths.forEach(bulanKey => {
+                const dataBln = rekapBulananMap[bulanKey];
+                const netSaldo = dataBln.pemasukan - dataBln.pengeluaran;
+
+                htmlBulanan += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-4 font-bold text-slate-700">${formatBulanIndo(bulanKey)}</td>
+                        <td class="p-4 text-emerald-600 font-semibold">${formatRupiah(dataBln.pemasukan)}</td>
+                        <td class="p-4 text-rose-600 font-semibold">${formatRupiah(dataBln.pengeluaran)}</td>
+                        <td class="p-4 font-bold ${netSaldo >= 0 ? 'text-indigo-600' : 'text-rose-700'}">
+                            ${formatRupiah(netSaldo)}
+                        </td>
+                    </tr>
+                `;
+            });
+            tbodyBulanan.innerHTML = htmlBulanan;
+        }
+    </script>
+</body>
+</html>
